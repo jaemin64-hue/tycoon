@@ -142,10 +142,10 @@ function drawIcon(x, kind, cx, cy, s){
 }
 
 // ================= 땅, 길, 장식 =================
-const snowTex = canvasTex(256, 256, (x,w,h) => { x.fillStyle = '#f4f8fd'; x.fillRect(0,0,w,h); for(let i=0;i<900;i++){ x.fillStyle = Math.random() < 0.5 ? 'rgba(200,215,235,.25)' : 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(Math.random()*w, Math.random()*h, Math.random()*2.2, 0, 7); x.fill(); } });
+const snowTex = canvasTex(256, 256, (x,w,h) => { x.fillStyle = '#e9f1fa'; x.fillRect(0,0,w,h); for(let i=0;i<900;i++){ x.fillStyle = Math.random() < 0.5 ? 'rgba(200,215,235,.25)' : 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(Math.random()*w, Math.random()*h, Math.random()*2.2, 0, 7); x.fill(); } });
 snowTex.wrapS = snowTex.wrapT = THREE.RepeatWrapping; snowTex.repeat.set(14, 14);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ map:snowTex, roughness:0.95 })); ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
-const roadMat = new THREE.MeshStandardMaterial({ color:0xc6c9df, roughness:0.9 });
+const roadMat = new THREE.MeshStandardMaterial({ color:0xb4b8d6, roughness:0.9 });
 function road(x0, z0, x1, z1){ const m = new THREE.Mesh(new THREE.PlaneGeometry(x1-x0, z1-z0), roadMat); m.rotation.x = -Math.PI/2; m.position.set((x0+x1)/2, 0.01, (z0+z1)/2); m.receiveShadow = true; scene.add(m); }
 road(6, -40, 10, 40); road(-14, 4.6, 6, 6.2); road(-2.2, -9, -0.6, 4.6);
 // 울타리
@@ -303,7 +303,7 @@ function makeStand(id, kind, tx, tz, opts){
   sh(g);
   const dz = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 1.45), new THREE.MeshBasicMaterial({ map:dzTex, transparent:true, depthWrite:false })); dz.rotation.x = -Math.PI/2; dz.position.set(tx - 1.55, 0.03, tz); g.add(dz);
   const dzIcon = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.5), new THREE.MeshBasicMaterial({ map:canvasTex(128, 80, (x) => drawIcon(x, kind, 64, 40, 1.4)), transparent:true, depthWrite:false })); dzIcon.rotation.x = -Math.PI/2; dzIcon.position.set(tx - 1.55, 0.04, tz); g.add(dzIcon);
-  const cashBase = V(tx, 0.03, tz + 2.15);
+  const cashBase = V(tx - 0.2, 0.03, tz + 3.4);
   const cashMat = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.8), new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.5, depthWrite:false })); cashMat.rotation.x = -Math.PI/2; cashMat.position.copy(cashBase); g.add(cashMat);
   const S = STANDS[id] = { id, kind, g, drop:V(tx - 1.55, 0, tz), table:V(tx, 0, tz), pile:new Pile(V(tx, 0.92, tz), 1, 6, 0, 0.3, 0.24), cash:new Pile(V(cashBase.x, 0.06, cashBase.z), 2, 2, 0.48, 0.27, 0.055), spots:opts.spots.map(([x,z]) => V(x, 0, z)), queue:[], serveT:0, price:opts.price, dzIcon, dz };
   OBS.push({ x0:tx-0.7, z0:tz-1.15, x1:tx+0.7, z1:tz+1.15 });
@@ -312,13 +312,13 @@ function makeStand(id, kind, tx, tz, opts){
 
 // ================= 해금 자리 =================
 const PADS = [
-  { id:'worker',  name:'일꾼 토리',     icon:'person', price:60,  x:0.4,  z:7.8,   showAt:3 },
-  { id:'bag',     name:'큰 배낭',       icon:'bag',    price:100, x:2.9,  z:7.8,   showAt:4 },
-  { id:'forest2', name:'두 번째 숲',    icon:'tree',   price:150, x:-3.4, z:10,    showAt:5 },
-  { id:'fishing', name:'얼음 낚시터',   icon:'fish',   price:200, x:-1,   z:-9.6,  showAt:6 },
-  { id:'grill',   name:'생선구이 가게', icon:'grill',  price:150, x:1.2,  z:-6.2,  showAt:7 },
-  { id:'worker2', name:'낚시꾼 모모',   icon:'person', price:250, x:-4.8, z:-9.6,  showAt:9 },
-  { id:'furnace', name:'대형 화로',     icon:'fire',   price:800, x:-9.2, z:-11.8, showAt:10 }
+  { id:'worker',  name:'일꾼 토리',     icon:'person', price:80,  x:0.4,  z:7.8,   showAt:3 },
+  { id:'bag',     name:'큰 배낭',       icon:'bag',    price:150, x:2.9,  z:7.8,   showAt:4 },
+  { id:'forest2', name:'두 번째 숲',    icon:'tree',   price:200, x:-3.4, z:10,    showAt:5 },
+  { id:'fishing', name:'얼음 낚시터',   icon:'fish',   price:250, x:-1,   z:-9.6,  showAt:6 },
+  { id:'grill',   name:'생선구이 가게', icon:'grill',  price:200, x:1.2,  z:-6.2,  showAt:7 },
+  { id:'worker2', name:'낚시꾼 모모',   icon:'person', price:300, x:-4.8, z:-9.6,  showAt:9 },
+  { id:'furnace', name:'대형 화로',     icon:'fire',   price:1200, x:-9.2, z:-11.8, showAt:10 }
 ];
 function drawPad(p){
   const x = p.tex.userData.x, w = 256, h = 256, f = 1 - p.left/p.price;
@@ -341,7 +341,7 @@ PADS.forEach(p => {
 // ================= 주인공, 일꾼, 촌장 =================
 const player = makeChibi({ parka:0xff8a3d, axe:true }); player.g.position.set(0, 0, 4.2); scene.add(player.g);
 player.stack = []; player.yaw = Math.PI; player.bag = null;
-function stackSlot(ch, i, front=false){ return ch.g.localToWorld(V(0, front ? 0.55 + i*0.2 : 0.62 + i*0.2, front ? 0.42 : -0.45)); }
+function stackSlot(ch, i, front=false){ return ch.g.localToWorld(V(0, front ? 0.55 + i*0.2 : 0.6 + i*0.17, front ? 0.42 : -0.42)); }
 const chief = makeChibi({ parka:0x6f5ba8, beard:true, scale:1.05 }); chief.g.position.set(-1.6, 0, 2.6); chief.g.rotation.y = 0.5; scene.add(chief.g); OBS.push({ x:-1.6, z:2.6, r:0.4 });
 const chiefSign = labelSprite('촌장', '#6f5ba8', 1.5); chiefSign.position.set(-1.6, 1.95, 2.6); scene.add(chiefSign);
 const workers = [];
@@ -634,7 +634,7 @@ function updatePlayer(dt){
   }
   player.carrying = false;
   animChibi(player, moving, dt, chopping);
-  player.stack.forEach((it, k) => { if(!it.flying){ const s = stackSlot(player, k); it.mesh.position.lerp(s, 0.6); it.mesh.rotation.set(0, player.g.rotation.y, 0); } });
+  player.stack.forEach((it, k) => { if(!it.flying){ const s = stackSlot(player, k); it.mesh.position.lerp(s, 0.6); it.mesh.rotation.set(0, player.g.rotation.y, 0); it.mesh.scale.setScalar(0.8); } else it.mesh.scale.setScalar(1); });
 }
 
 // ================= 눈, 연기 =================
