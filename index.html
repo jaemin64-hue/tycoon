@@ -116,10 +116,10 @@ renderer.setPixelRatio(Math.min(2, devicePixelRatio||1)); renderer.setSize(inner
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xcfe3f5); scene.fog = new THREE.Fog(0xd8e9f8, 28, 60);
-const camera = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 0.5, 120);
+const camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 0.5, 120);
 const hemi = new THREE.HemisphereLight(0xeaf4ff, 0x9fb2cc, 1.45); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff3df, 2.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left:-16, right:16, top:16, bottom:-16, near:1, far:60 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; scene.add(sun, sun.target);
+Object.assign(sun.shadow.camera, { left:-22, right:22, top:22, bottom:-22, near:1, far:70 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; scene.add(sun, sun.target);
 
 const MC = {};
 const M = (c, o={}) => { const k = c + JSON.stringify(o); return MC[k] || (MC[k] = new THREE.MeshStandardMaterial({ color:c, roughness:0.85, metalness:0, flatShading:true, ...o })); };
@@ -669,7 +669,7 @@ function endChapter(){
 makeStand('wood', 'log', 2.8, 1, { label:'장작 가게', color:0x5fa8e8, stripe:'#4a8fe0', price:5, spots:[[4.4,1],[5.4,2.1],[6.2,3.1],[6.5,4.4],[6.5,5.7],[6.5,7.0]] });
 function startGame(){
   audioStart(); $('title').classList.remove('on'); W.state = 'play';
-  ['mission','money','people'].forEach(id => $(id).style.display = 'block'); $('gear').style.display = 'block';
+  ['mission','people'].forEach(id => $(id).style.display = 'block'); $('money').style.display = 'flex'; $('gear').style.display = 'block';
   hud(); updateMission();
   if(W.m === 0 && W.stat.logs === 0) say(STORY[0]);
 }
@@ -707,7 +707,7 @@ function loop(now){
   chief.arms[1].rotation.z = 2.4 + Math.sin(now*0.006)*0.3; animChibi(chief, false, dt);
   updateFx(dt);
   // 카메라
-  const p = player.g.position; camPos.lerp(V(p.x, p.y + 13.5, p.z + 11), Math.min(1, dt*5)); camera.position.copy(camPos); camera.lookAt(camPos.x, 0, camPos.z - 11 - 0.6);
+  const p = player.g.position, CD = innerWidth < innerHeight ? 1.75 : 1.15; camPos.lerp(V(p.x, p.y + 13*CD, p.z + 10.5*CD), Math.min(1, dt*5)); camera.position.copy(camPos); camera.lookAt(camPos.x, 0, camPos.z - 10.5*CD - 0.8);
   sun.position.set(p.x + 8, 20, p.z + 9); sun.target.position.set(p.x, 0, p.z);
   renderer.render(scene, camera);
 }
