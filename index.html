@@ -538,7 +538,7 @@ fence(1.4, -15.6, 4.6, -15.6, false); fence(-4.6, -15.6, -1.4, -15.6, false);
 fence(7.9, -4.6, 7.9, -1.0, false);
 [[3.6, 0.7], [-2.2, 2.6], [1.4, -9.0], [-2.0, -13.6]].forEach(([x,z]) => { prop('p_lantern', x, z, 0.8); glow(x, 0.7, z, 0.6); });
 [[6.6, 6.2, 'p_firewood_pile', 1.0], [5.4, 6.6, 'p_barrel', 0.7], [7.0, -5.0, 'p_crate_apples', 0.7], [-6.4, -2.4, 'p_firewood_pile', 1.0], [6.9, -16.8, 'p_barrel', 0.7], [-6.6, -18.2, 'p_sled', 0.8]].forEach(([x,z,k,s]) => { prop(k, x, z, s, rnd(0,6)); OBS.push({ x, z, r:0.4 }); });
-[[7.0, 5.0], [6.4, 7.6], [-7.0, -14.8], [7.2, -15.0], [7.4, -8.6]].forEach(([x,z]) => decoTree(x, z, 0.75));
+[[7.0, 5.0], [6.4, 7.6], [-7.0, -14.8], [7.2, -15.0], [7.4, -8.6], [5.6, 7.6], [-6.8, -19.6], [7.3, -18.2]].forEach(([x,z]) => makeTree(x, z, 2));
 flushDeco();
 }
 
@@ -548,7 +548,7 @@ function makeTree(x, z, forest){
   const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
   const crown = new THREE.Mesh(TREE_GEO, treeMat); crown.scale.setScalar(rnd(0.85, 0.95)); crown.rotation.y = rnd(0,6); crown.castShadow = true; g.add(crown);
   const stump = prop('f_stump', 0, 0, 0.55, rnd(0,6), { noAdd:true }); stump.visible = false; g.add(stump);
-  const t = { x, z, g, crown, stump, hp:3, alive:true, regrow:0, forest, active:forest === 1, shake:0, ob:{ x, z, r:0.42 } };
+  const t = { x, z, g, crown, stump, hp:3, alive:true, regrow:0, forest, active:true, shake:0, ob:{ x, z, r:0.42 } };
   OBS.push(t.ob); trees.push(t); return t;
 }
 let gate2 = null;
@@ -558,7 +558,7 @@ fence(-7.2, -0.4, -2.6, -0.4);    // 숲1 위쪽
 // 숲 2 (왼쪽 가운데, 잠김)
 for(let i=0;i<3;i++) for(let j=0;j<4;j++) makeTree(-5.9 + i*1.5 + (j%2)*0.5, -6.0 - j*1.5, 2);
 fence(-7.2, -4.2, -2.6, -4.2);
-gate2 = fence(-2.4, -4.4, -2.4, -11.8);   // 숲2 문(열면 사라짐)
+
 fence(-7.2, -12.6, -2.6, -12.6);
 }
 
@@ -637,17 +637,15 @@ const frostMat = new THREE.MeshStandardMaterial({ color:0xd7efff, roughness:0.4,
 // ================= 해금 자리 =================
 const PADS = [
   { id:'worker',  name:'나무꾼 토리',     price:60,   x:-1.5, z:7.0,   icon:'axe',   show:3 },
-  { id:'bag',     name:'큰 배낭',         price:120,  x:1.7,  z:7.0,   icon:'bag',   show:4 },
-  { id:'cabin1',  name:'오두막',          price:150,  x:5.9,  z:0.6,   icon:'house', show:5, ghost:'cabin1' },
-  { id:'forest2', name:'두 번째 숲',      price:200,  x:-1.4, z:-6.2,  icon:'tree',  show:6 },
-  { id:'woodUp',  name:'장작 가게 키우기', price:250,  x:4.4,  z:5.3,   icon:'up',    show:7 },
-  { id:'fishing', name:'얼음 낚시터',     price:300,  x:1.9,  z:-11.0, icon:'hole',  show:8 },
-  { id:'grill',   name:'생선구이 가게',   price:300,  x:2.6,  z:-4.9,  icon:'grill', show:10, ghost:'grill' },
-  { id:'worker2', name:'낚시꾼 모모',     price:350,  x:6.6,  z:-14.6, icon:'person',show:11 },
-  { id:'cabin2',  name:'빵집 오두막',     price:350,  x:-5.0, z:-13.8, icon:'house', show:12, ghost:'cabin2' },
-  { id:'grillUp', name:'생선 가게 키우기', price:450,  x:4.4,  z:-4.7,  icon:'up',    show:13 },
-  { id:'worker3', name:'나무꾼 보리',     price:420,  x:-1.4, z:-9.4,  icon:'axe',   show:14 },
-  { id:'furnace', name:'대형 화로',       price:900,  x:0,    z:-17.3, icon:'fire',  show:15, ghost:'furnace' },
+  { id:'cabin1',  name:'오두막',          price:150,  x:5.9,  z:0.6,   icon:'house', show:4, ghost:'cabin1' },
+  { id:'woodUp',  name:'장작 가게 키우기', price:250,  x:4.4,  z:5.3,   icon:'up',    show:5 },
+  { id:'fishing', name:'얼음 낚시터',     price:300,  x:1.9,  z:-11.0, icon:'hole',  show:6 },
+  { id:'grill',   name:'생선구이 가게',   price:300,  x:2.6,  z:-4.9,  icon:'grill', show:8, ghost:'grill' },
+  { id:'worker2', name:'낚시꾼 모모',     price:350,  x:6.6,  z:-14.6, icon:'person',show:9 },
+  { id:'cabin2',  name:'빵집 오두막',     price:400,  x:-5.0, z:-13.8, icon:'house', show:10, ghost:'cabin2' },
+  { id:'grillUp', name:'생선 가게 키우기', price:500,  x:4.4,  z:-4.7,  icon:'up',    show:11 },
+  { id:'worker3', name:'나무꾼 보리',     price:420,  x:-1.4, z:-9.4,  icon:'axe',   show:12 },
+  { id:'furnace', name:'대형 화로',       price:1100, x:0,    z:-17.3, icon:'fire',  show:13, ghost:'furnace' },
 ];
 const padGeo = new THREE.PlaneGeometry(2.2, 2.2);
 const icoTmp = document.createElement('canvas'); icoTmp.width = icoTmp.height = 128;
@@ -682,7 +680,7 @@ function custLook(){ const k = Math.floor(Math.random()*PARKA.length), [hh,s,l] 
 
 function initChars(){
   player = makeChar('c_hood', PLAYER_TEX()); player.g.position.set(0.4, 0, 5.2); player.g.rotation.y = Math.PI; scene.add(player.g); attachTool(player, 'axe');
-  player.cap = 8; player.chopT = 0; player.fishT = 0;
+  player.cap = 30; player.chopT = 0; player.fishT = 0;
   chief = makeChar('c_mage'); chief.g.position.set(-0.4, 0, 1.2); chief.g.rotation.y = 0.3; scene.add(chief.g); OBS.push({ x:-0.4, z:1.2, r:0.35 });
   chiefTag = labelSprite('촌장', '#7a5cc9', 1.0); chiefTag.position.set(-0.4, 1.75, 1.2); scene.add(chiefTag);
   // 얼어붙은 사람들
@@ -694,7 +692,7 @@ function initChars(){
   // 짓기 전 파란 그림자
   for(const p of PADS){ if(p.ghost === 'cabin1') p.ghostObj = ghostOf(CABINS[0].o); if(p.ghost === 'cabin2') p.ghostObj = ghostOf(CABINS[1].o); if(p.ghost === 'grill'){ const m = standModel('fish', 1); m.position.copy(STANDS.grill.pos); p.ghostObj = ghostOf(m); } if(p.ghost === 'furnace'){ p.ghostObj = ghostOf(makeFurnace()); } if(p.ghostObj) p.ghostObj.visible = false; }
 }
-function stackSlot(ch, i){ return ch.g.localToWorld(V(0, 0.55 + i*0.17, -0.36)); }
+function stackSlot(ch, i){ const col = i % 2, row = Math.floor(i/2); return ch.g.localToWorld(V(0, 0.55 + row*0.17, col ? -0.64 : -0.36)); }
 
 // ================= 손님 =================
 function spawnCustomer(){
@@ -881,9 +879,7 @@ const MISSIONS = [
   { name:'장작 가게에 내려놓기', icon:'log', prog:() => [W.stat.dropped, 5] },
   { name:'손님이 낸 돈 줍기', icon:'cash', prog:() => [W.stat.cash, 10] },
   { name:'나무꾼 토리 부르기', icon:'axe', pad:'worker' },
-  { name:'큰 배낭 사기', icon:'bag', pad:'bag' },
   { name:'오두막 짓기', icon:'house', pad:'cabin1' },
-  { name:'두 번째 숲 열기', icon:'tree', pad:'forest2' },
   { name:'장작 가게 키우기', icon:'up', pad:'woodUp' },
   { name:'얼음 낚시터 열기', icon:'hole', pad:'fishing' },
   { name:'물고기 4마리 낚기', icon:'fish', prog:() => [W.stat.fish, 4] },
@@ -895,22 +891,20 @@ const MISSIONS = [
   { name:'대형 화로 짓기', icon:'fire', pad:'furnace' },
 ];
 const STORY = {
-  intro:['사흘째 눈보라가 그치질 않는구먼.', '광장 사람들이 꽁꽁 얼어붙었다네. 큰 화로에 불을 지펴야 녹일 수 있어.', '우선 숲에서 나무를 해 오게. 나무 옆에 서 있으면 저절로 도끼질을 한다네.'],
-  1:['좋아! 장작 가게 옆 하얀 점선 칸에 서면 통나무를 내려놓는다네.'],
-  2:['떨고 있는 사람들이 장작을 사 갈 거야. 가게 앞에 쌓인 돈을 주워 오게.'],
-  3:['돈이 모이면 파란 칸 위에 서 있게. 나무꾼 토리를 부를 수 있다네.'],
-  4:['한 번에 더 많이 나르려면 큰 배낭이 있어야겠어.'],
-  5:['장작을 산 사람들이 몸을 녹일 오두막을 짓세. 오두막이 생기면 손님이 더 자주 온다네.'],
-  6:['나무가 모자라는군. 울타리 너머 숲을 열어 보게.'],
-  7:['가게를 키우면 장작을 더 비싸게 팔 수 있다네.'],
-  8:['다들 배가 고프다는군. 얼음 낚시터를 열어 보세.'],
-  9:['얼음 구멍 옆에 서 있으면 물고기를 낚는다네.'],
-  10:['잡은 생선을 구워 팔 가게를 세우세.'],
-  11:['낚시꾼 모모가 일을 돕고 싶다는군.'],
-  12:['마을에 사람이 늘었어! 오두막을 하나 더 짓세.'],
-  13:['생선구이 가게도 키워 보세. 값을 더 받을 수 있지.'],
-  14:['나무꾼이 한 명 더 있으면 든든하겠어.'],
-  15:['드디어 대형 화로를 지을 때가 왔네! 광장으로 가세.'],
+  intro:['사흘째 눈보라가 그치질 않는구먼.', '광장 사람들이 꽁꽁 얼어붙었다네. 큰 화로에 불을 지펴야 녹일 수 있어.', '우선 나무를 해 오게. 울타리 안 나무는 어느 것이든 벨 수 있다네. 옆에 서 있으면 저절로 도끼질을 하지.'],
+  1:['좋아! 장작 가게 옆 초록 점선 칸에 서면 통나무를 내려놓는다네.'],
+  2:['떨고 있는 사람들이 장작을 사 갈 거야. 노란 칸에 쌓인 돈을 주워 오게.'],
+  3:['돈이 모이면 회색 칸 위에 서 있게. 나무꾼 토리를 부를 수 있다네.'],
+  4:['장작을 산 사람들이 몸을 녹일 오두막을 짓세. 오두막이 생기면 손님이 더 자주 온다네.'],
+  5:['가게를 키우면 장작을 더 비싸게 팔 수 있다네.'],
+  6:['다들 배가 고프다는군. 얼음 낚시터를 열어 보세.'],
+  7:['얼음 구멍 옆에 서 있으면 물고기를 낚는다네.'],
+  8:['잡은 생선을 구워 팔 가게를 세우세.'],
+  9:['낚시꾼 모모가 일을 돕고 싶다는군.'],
+  10:['마을에 사람이 늘었어! 오두막을 하나 더 짓세.'],
+  11:['생선구이 가게도 키워 보세. 값을 더 받을 수 있지.'],
+  12:['나무꾼이 한 명 더 있으면 든든하겠어.'],
+  13:['드디어 대형 화로를 지을 때가 왔네! 광장으로 가세.'],
   end:['불이 붙었다! 얼어붙은 사람들이 깨어나고 있어!', '자네 덕분에 마을이 다시 살아났네. 정말 고맙네!'],
 };
 function missionProg(i){ const m = MISSIONS[i]; if(!m) return [1,1]; if(m.pad){ const p = PADS.find(q => q.id === m.pad); return [p.price - p.left, p.price]; } const [a,b] = m.prog(); return [Math.min(a,b), b]; }
@@ -938,7 +932,7 @@ function missionTarget(){
   if(W.m === 0 || W.m === 1 && player.stack.length === 0){ const t = nearestTree(); return t ? V(t.x, 0, t.z) : null; }
   if(W.m === 1) return STANDS.wood.drop.clone();
   if(W.m === 2) return STANDS.wood.cash.items.length ? V(STANDS.wood.cash.base.x, 0, STANDS.wood.cash.base.z) : (player.stack.length ? STANDS.wood.drop.clone() : (nearestTree() ? V(nearestTree().x, 0, nearestTree().z) : null));
-  if(W.m === 9) return HOLES[0].clone();
+  if(W.m === 7) return HOLES[0].clone();
   return null;
 }
 function nearestTree(){ const p = player.g.position; let best = null, bd = 1e9; for(const t of trees){ if(!t.alive || !t.active) continue; const d = Math.hypot(t.x - p.x, t.z - p.z); if(d < bd){ bd = d; best = t; } } return best; }
@@ -1006,7 +1000,7 @@ function readSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY) || 'n
 function applySave(d){
   W.money = d.money || 0; W.stat = Object.assign(W.stat, d.stat || {}); W.playMs = d.playMs || 0; W.log = d.log || []; W.ended = !!d.ended;
   for(const id of d.unlocked || []) if(PADS.find(p => p.id === id)) unlock(id, true);
-  W.m = Math.min(d.m || 0, MISSIONS.length);
+  W.m = 0; while(W.m < MISSIONS.length && missionDone(W.m)) W.m++;
   for(const [id, left] of d.pads || []){ const p = PADS.find(q => q.id === id); if(p){ p.left = left; drawPad(p); } }
   showPads(); hud();
 }
