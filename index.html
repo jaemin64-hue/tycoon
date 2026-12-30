@@ -235,7 +235,7 @@ const GLB = {}; let CLIPS = [];
 const ASSETS = ['c_hood','c_rogue','c_barb','c_mage','c_ranger','p_stall_food','p_stall_gifts','p_cottage','p_bakery','p_firewood_pile','p_lamp_post','p_snowman','p_sled','p_barrel','p_snow_pile','p_rock_snowy','p_bench_snowy','p_signpost_lantern','p_string_lights','p_mulled_pot','p_crate_apples','p_pine_snowy_large','p_pine_snowy_small','p_christmas_tree','p_reindeer','p_gift_stack','p_lantern','q_log_cabin','q_igloo','q_snowy_rocks','q_ice_blocks','q_snow_pile','f_stump'];
 async function loadAssets(onProg){
   let n = 0; const tot = ASSETS.length + 1;
-  const animP = fetch('assets/anims.json').then(r => r.json()).then(j => { CLIPS = j.map(c => THREE.AnimationClip.parse(c)); onProg(++n/tot); });
+  const animP = fetch('assets/anims.json').then(r => r.json()).then(j => { CLIPS = j.map(c => { const k = THREE.AnimationClip.parse(c); k.uuid = THREE.MathUtils.generateUUID(); return k; }); onProg(++n/tot); });
   await Promise.all([animP, ...ASSETS.map(k => loader.loadAsync('assets/' + k + '.glb').then(g => { GLB[k] = g; onProg(++n/tot); }))]);
   fixPalette();
 }
