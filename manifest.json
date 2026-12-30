@@ -1,0 +1,16 @@
+{
+ "name": "눈꽃마을 타이쿤",
+ "short_name": "눈꽃마을",
+ "start_url": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#cfe3f5",
+ "theme_color": "#8fb8e6",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
