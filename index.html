@@ -271,13 +271,23 @@ function recolor(key, name, cells, h, s, l){
   return texCache[id] = t;
 }
 const CLOAK = [[0,1],[1,1],[1,2]];
+function recolorMulti(key, name, list){
+  const id = key + name; if(texCache[id]) return texCache[id];
+  let src = null; GLB[key].scene.traverse(o => { if(o.isMesh && !src) src = o.material.map; });
+  const img = src.image, c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), cw = c.width/8, chh = c.height/4;
+  for(const [cells, hh, s, l] of list) for(const [cx, cy] of cells){ for(let y = Math.floor(cy*chh); y < (cy+1)*chh; y++) for(let X = Math.floor(cx*cw); X < (cx+1)*cw; X++){ const i = (y*c.width + X)*4; const L = (0.3*d.data[i] + 0.59*d.data[i+1] + 0.11*d.data[i+2])/255; const [R,G,B] = hsl2rgb(hh, s, clamp(l*(0.55 + L*0.9), 0.04, 0.96)); d.data[i] = R; d.data[i+1] = G; d.data[i+2] = B; } }
+  x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.flipY = src.flipY; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = src.wrapS; t.wrapT = src.wrapT;
+  return texCache[id] = t;
+}
+function parkaTex(name, hh, s, l){ return recolorMulti('c_hood', name, [ [[[1,1],[0,1]], hh, s, l], [[[1,0]], 210, 0.25, 0.95], [[[5,0],[6,0]], 222, 0.35, 0.34], [[[7,2]], hh, s*0.8, l*0.75], [[[3,2]], 225, 0.3, 0.3], [[[7,1]], 220, 0.15, 0.25] ]); }
 const blobGeo = new THREE.CircleGeometry(0.42, 20);
 const blobMat = new THREE.MeshBasicMaterial({ map:canvasTex(64, 64, (x) => { const g = x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0, 'rgba(40,40,90,.45)'); g.addColorStop(1, 'rgba(40,40,90,0)'); x.fillStyle = g; x.fillRect(0,0,64,64); }), transparent:true, depthWrite:false });
 const CHAR_S = 0.56;
 function makeChar(key, tex=null, scale=CHAR_S){
   const model = SkeletonUtils.clone(GLB[key].scene); model.scale.setScalar(scale);
   const bones = {};
-  model.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; if(tex){ o.material = o.material.clone(); o.material.map = tex; } } if(o.isBone) bones[o.name] = o; });
+  model.traverse(o => { if(o.isMesh && /Mask/.test(o.name)) o.visible = false; if(o.isMesh){ o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; if(tex){ o.material = o.material.clone(); o.material.map = tex; } } if(o.isBone) bones[o.name] = o; });
   const g = new THREE.Group(); g.add(model);
   const blob = new THREE.Mesh(blobGeo, blobMat); blob.rotation.x = -Math.PI/2; blob.position.y = 0.025; blob.renderOrder = 1; g.add(blob);
   const mixer = new THREE.AnimationMixer(model), acts = {};
@@ -526,20 +536,17 @@ fence(-7.2, -12.6, -2.6, -12.6);
 
 // ================= 가게 =================
 const STANDS = {};
-const dzTex = canvasTex(128, 128, (x,w,h) => { x.fillStyle = 'rgba(255,255,255,.35)'; rr(x, 6, 6, w-12, h-12, 22); x.fill(); x.strokeStyle = '#ffffff'; x.lineWidth = 8; x.setLineDash([16, 10]); rr(x, 8, 8, w-16, h-16, 20); x.stroke(); });
+const dzTex = canvasTex(128, 128, (x,w,h) => { x.fillStyle = 'rgba(110,230,120,.38)'; rr(x, 6, 6, w-12, h-12, 22); x.fill(); x.strokeStyle = '#5fe06a'; x.lineWidth = 9; x.setLineDash([18, 10]); rr(x, 8, 8, w-16, h-16, 20); x.stroke(); });
+const cashTex = canvasTex(160, 128, (x,w,h) => { x.fillStyle = '#f5c842'; rr(x, 6, 6, w-12, h-12, 18); x.fill(); x.strokeStyle = '#d99a1c'; x.lineWidth = 8; rr(x, 10, 10, w-20, h-20, 14); x.stroke(); x.fillStyle = '#c4861a'; x.font = 'bold 80px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('$', w/2, h/2 + 4); });
+const crateSideTex = canvasTex(128, 128, (x,w,h) => { x.fillStyle = '#b07440'; x.fillRect(0,0,w,h); for(let i=0;i<4;i++){ x.fillStyle = i%2 ? '#a66a38' : '#b97c46'; x.fillRect(0, i*32, w, 30); x.fillStyle = 'rgba(60,30,10,.35)'; x.fillRect(0, i*32 + 29, w, 3); } x.fillStyle = 'rgba(60,30,10,.25)'; x.fillRect(0,0,6,h); x.fillRect(w-6,0,6,h); });
+const crateTopTex = canvasTex(128, 128, (x,w,h) => { x.fillStyle = '#c48a52'; x.fillRect(0,0,w,h); for(let i=0;i<5;i++){ x.fillStyle = 'rgba(80,40,15,.3)'; x.fillRect(i*26, 0, 3, h); } });
+const crateSide = new THREE.MeshStandardMaterial({ map:crateSideTex, roughness:0.85 }), crateTop = new THREE.MeshStandardMaterial({ map:crateTopTex, roughness:0.85 });
 function standModel(kind, lv){
   const g = new THREE.Group();
   if(lv === 1){
-    const top = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.12, 1.9), M(0xc08a52)); top.position.y = 0.78; g.add(top);
-    for(const [x,z] of [[-0.5,-0.8],[0.5,-0.8],[-0.5,0.8],[0.5,0.8]]){ const l = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.78, 0.12), M(0x8d5a36)); l.position.set(x, 0.39, z); g.add(l); }
-    const fr = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 1.8), M(kind === 'log' ? 0xd36b4a : 0x3b86e0)); fr.position.set(0.6, 0.45, 0); g.add(fr);
-    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 0.7), [M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff), new THREE.MeshStandardMaterial({ map:canvasTex(128, 96, (x,w,h) => { x.fillStyle = '#fff6e0'; x.fillRect(0,0,w,h); drawIcon(x, kind === 'log' ? 'log' : 'grill', 64, 48, 1.4); }) }), M(0xffffff)]);
-    sign.position.set(0.62, 0.5, 0); sign.rotation.y = Math.PI/2; sign.scale.set(1, 0.8, 1.2); g.add(sign);
-    const awnT = canvasTex(256, 64, (x,w,h) => { for(let i=0;i<8;i++){ x.fillStyle = i%2 ? '#ffffff' : (kind === 'log' ? '#e2553f' : '#2f8be0'); x.fillRect(i*w/8, 0, w/8, h); } });
-    for(const [x,z] of [[0.55,-0.85],[0.55,0.85]]){ const pp = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.9, 0.09), M(0x8d5a36)); pp.position.set(x, 0.95, z); g.add(pp); }
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.06, 2.1), [M(0xffffff), M(0xffffff), new THREE.MeshStandardMaterial({ map:awnT }), M(0xffffff), M(0xffffff), M(0xffffff)]); roof.position.set(0.55, 1.95, 0); roof.rotation.z = -0.35; g.add(roof);
-    const fr2 = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.22), new THREE.MeshStandardMaterial({ map:awnT, side:THREE.DoubleSide })); fr2.position.set(1.0, 1.72, 0); fr2.rotation.y = Math.PI/2; g.add(fr2);
-    if(kind === 'fish'){ const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.3, 0.5, 10), M(0x4a4f5c)); gr.position.set(-0.2, 0.25, -1.4); g.add(gr); const fire = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.05, 10), M(0xff7a3a, { emissive:0xff5a1a, emissiveIntensity:1.2 })); fire.position.set(-0.2, 0.52, -1.4); g.add(fire); }
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.8, 1.9), [crateSide, crateSide, crateTop, crateSide, crateSide, crateSide]); crate.position.y = 0.4; g.add(crate);
+    for(const z of [-0.95, 0.95]) for(const x of [-0.65, 0.65]){ const p = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.84, 0.12), M(0x7a4a2a)); p.position.set(x, 0.42, z); g.add(p); }
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.08, 2.02), M(0x8d5a36)); rim.position.y = 0.82; g.add(rim);
   } else {
     const st = prop(kind === 'log' ? 'p_stall_gifts' : 'p_stall_food', 0.1, 0, 0.82, Math.PI/2, { noAdd:true }); g.add(st);
     if(kind === 'log'){ const fw = prop('p_firewood_pile', 0.2, -1.55, 1.1, 0, { noAdd:true }); g.add(fw); }
@@ -552,7 +559,7 @@ function makeStand(id, kind, tx, tz, opts){
   const dz = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map:dzTex, transparent:true, depthWrite:false })); dz.rotation.x = -Math.PI/2; dz.position.set(tx - 1.55, 0.03, tz); scene.add(dz);
   const dzIcon = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.5), new THREE.MeshBasicMaterial({ map:canvasTex(128, 96, (x) => drawIcon(x, kind === 'log' ? 'log' : 'fish', 64, 48, 1.5)), transparent:true, depthWrite:false })); dzIcon.rotation.x = -Math.PI/2; dzIcon.position.set(tx - 1.55, 0.04, tz); scene.add(dzIcon);
   const cashBase = V(tx + 0.1, 0.03, tz + 1.9);
-  const cashMat = new THREE.Mesh(new THREE.ShapeGeometry(roundRectShape(1.2, 0.9, 0.2)), new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.45, depthWrite:false })); cashMat.rotation.x = -Math.PI/2; cashMat.position.copy(cashBase); scene.add(cashMat);
+  const cashMat = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.0), new THREE.MeshBasicMaterial({ map:cashTex, transparent:true, depthWrite:false })); cashMat.rotation.x = -Math.PI/2; cashMat.position.copy(cashBase); scene.add(cashMat);
   const S = STANDS[id] = { id, kind, lv:1, g, model:null, dz, dzIcon, cashMat, drop:V(tx - 1.55, 0, tz), pos:V(tx, 0, tz),
     pile:new Pile(V(tx - 0.05, 0.92, tz), 2, 4, 0.36, kind === 'log' ? 0.27 : 0.2, 0.42), cash:new Pile(V(cashBase.x, 0.06, cashBase.z), 2, 3, 0.46, 0.065, 0.26),
     queue:[], spots:[], serveT:0, price:opts.price, active:false, ob:block(tx - 0.65, tz - 1.0, tx + 0.65, tz + 1.0) };
@@ -614,16 +621,18 @@ const PADS = [
   { id:'worker3', name:'나무꾼 보리',     price:420,  x:-1.4, z:-9.4,  icon:'axe',   show:14 },
   { id:'furnace', name:'대형 화로',       price:900,  x:0,    z:-17.3, icon:'fire',  show:15, ghost:'furnace' },
 ];
-const padGeo = new THREE.PlaneGeometry(1.7, 1.7);
+const padGeo = new THREE.PlaneGeometry(2.2, 2.2);
+const icoTmp = document.createElement('canvas'); icoTmp.width = icoTmp.height = 128;
 function drawPad(p){
-  const x = p.tex.userData.x, w = 256, h = 256, f = 1 - p.left/p.price;
+  const x = p.tex.userData.x, w = 256, h = 256, f = 1 - p.left/p.price, m = 38;
   x.clearRect(0, 0, w, h);
-  x.fillStyle = 'rgba(70,95,150,.55)'; rr(x, 10, 10, w-20, h-20, 40); x.fill();
-  if(f > 0){ x.save(); rr(x, 10, 10, w-20, h-20, 40); x.clip(); x.fillStyle = 'rgba(90,215,105,.85)'; x.fillRect(10, h - 10 - (h-20)*f, w-20, (h-20)*f); x.restore(); }
-  x.strokeStyle = '#fff'; x.lineWidth = 9; x.setLineDash([22, 14]); rr(x, 14, 14, w-28, h-28, 36); x.stroke(); x.setLineDash([]);
-  drawIcon(x, p.icon, w/2, 92, 2.0);
-  x.fillStyle = '#fff'; x.font = '58px Jua, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.lineWidth = 10; x.strokeStyle = 'rgba(30,50,90,.6)'; const txt = '$' + Math.ceil(p.left); x.strokeText(txt, w/2, 190); x.fillText(txt, w/2, 190);
+  x.fillStyle = 'rgba(95,105,135,.62)'; rr(x, m, m, w-2*m, h-2*m, 26); x.fill();
+  if(f > 0){ x.save(); rr(x, m, m, w-2*m, h-2*m, 26); x.clip(); x.fillStyle = 'rgba(120,225,120,.75)'; x.fillRect(m, h - m - (h-2*m)*f, w-2*m, (h-2*m)*f); x.restore(); }
+  x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 9; x.lineCap = 'round';
+  const c = w/2, R = 112; for(const a of [0, Math.PI/2, Math.PI, Math.PI*1.5]){ x.beginPath(); x.arc(c, c, R, a - 0.32, a + 0.32); x.stroke(); }
+  const t = icoTmp.getContext('2d'); t.clearRect(0,0,128,128); drawIcon(t, p.icon, 64, 64, 1.6); t.globalCompositeOperation = 'source-in'; t.fillStyle = '#ffffff'; t.fillRect(0,0,128,128); t.globalCompositeOperation = 'source-over';
+  x.drawImage(icoTmp, c - 52, 62, 104, 104);
+  x.fillStyle = '#fff'; x.font = '50px Jua, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(Math.ceil(p.left)), c, 184);
   p.tex.needsUpdate = true;
 }
 for(const p of PADS){
@@ -639,9 +648,9 @@ function ghostOf(obj){ const g = obj.clone(true); g.visible = true; g.traverse(o
 // ================= 주인공, 일꾼, 촌장 =================
 let player, chief, chiefTag;
 const workers = [], customers = [];
-const PLAYER_TEX = () => recolor('c_hood', 'player', CLOAK, 18, 0.85, 0.52);
-const PARKA = [[205, 0.6, 0.62], [200, 0.55, 0.7], [212, 0.5, 0.58], [195, 0.45, 0.66]];
-function custLook(){ const r = Math.random(); if(r < 0.7){ const k = Math.floor(Math.random()*PARKA.length), [h,s,l] = PARKA[k]; return makeChar('c_hood', recolor('c_hood', 'p'+k, CLOAK, h, s, l)); } if(r < 0.88) return makeChar('c_rogue', recolor('c_rogue', 'pb', CLOAK, 205, 0.5, 0.62)); return makeChar('c_ranger'); }
+const PLAYER_TEX = () => parkaTex('player', 22, 0.85, 0.56);
+const PARKA = [[203, 0.62, 0.6], [198, 0.55, 0.66], [208, 0.55, 0.56], [200, 0.5, 0.63]];
+function custLook(){ const k = Math.floor(Math.random()*PARKA.length), [hh,s,l] = PARKA[k]; return makeChar('c_hood', parkaTex('s'+k, hh, s, l)); }
 
 function initChars(){
   player = makeChar('c_hood', PLAYER_TEX()); player.g.position.set(0.4, 0, 5.2); player.g.rotation.y = Math.PI; scene.add(player.g); attachTool(player, 'axe');
