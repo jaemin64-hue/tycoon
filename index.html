@@ -680,7 +680,7 @@ function custLook(){ const k = Math.floor(Math.random()*PARKA.length), [hh,s,l] 
 
 function initChars(){
   player = makeChar('c_hood', PLAYER_TEX()); player.g.position.set(0.4, 0, 5.2); player.g.rotation.y = Math.PI; scene.add(player.g); attachTool(player, 'axe');
-  player.cap = 30; player.chopT = 0; player.fishT = 0;
+  player.cap = 9999; player.chopT = 0; player.fishT = 0;
   chief = makeChar('c_mage'); chief.g.position.set(-0.4, 0, 1.2); chief.g.rotation.y = 0.3; scene.add(chief.g); OBS.push({ x:-0.4, z:1.2, r:0.35 });
   chiefTag = labelSprite('촌장', '#7a5cc9', 1.0); chiefTag.position.set(-0.4, 1.75, 1.2); scene.add(chiefTag);
   // 얼어붙은 사람들
@@ -839,7 +839,6 @@ function updateTrees(dt){
 function dropOne(stack, S, type){
   let idx = -1; for(let i = stack.length - 1; i >= 0; i--) if(stack[i].type === type && !stack[i].flying){ idx = i; break; }
   if(idx < 0) return false;
-  if(S.pile.items.length >= 40) return false;
   const it = stack.splice(idx, 1)[0]; it.flying = true; S.pile.items.push(it); const k = S.pile.items.length - 1;
   fly(it.mesh, it.mesh.position, () => S.pile.slot(k), 0.28, 0.9, () => { it.flying = false; it.mesh.rotation.set(0, 0, 0); it.mesh.userData.baseS = 1; bounce(it.mesh); sfx.drop(); });
   return true;
