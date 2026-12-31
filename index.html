@@ -377,7 +377,7 @@ function buildGround(){
   for(const S of Object.values(STANDS)){ flat.push([S.drop.x, S.drop.z, 0.95], [S.pos.x, S.pos.z, 1.3], [S.cash.base.x, S.cash.base.z, 0.95]); }
   flat.push([4.4, -12.8, 2.8], [6.6, -11.4, 1.3]); for(const c of CABINS) flat.push([c.x, c.z, 2.0], [c.door.x, c.door.z, 0.9]);
   flat.push([-0.4, 1.2, 0.7]); for(const t of trees) flat.push([t.x, t.z, 0.55]);
-  flat.push([FIRE.x, FIRE.z, 1.0], [FIRE_DROP.x, FIRE_DROP.z, 0.9], [SAW.x, SAW.z, 1.8], [NET.x, NET.z, 0.9], [NETM.x, NETM.z, 1.0]); for(const S of Object.values(SOURCES)) flat.push([S.pos.x, S.pos.z, 0.9]); for(const [x, z] of SURV_SPOTS) flat.push([x, z, 0.8]);
+  flat.push([FIRE.x, FIRE.z, 1.0], [FIRE_DROP.x, FIRE_DROP.z, 0.9], [SAW.x, SAW.z, 1.8], [NET.x, NET.z, 0.9], [NETM.x, NETM.z, 1.0]); for(const B of belts) for(const sg of B.segs){ const n = Math.ceil(sg.L/0.4); for(let i=0;i<=n;i++) flat.push([sg.a.x + (sg.b.x - sg.a.x)*i/n, sg.a.z + (sg.b.z - sg.a.z)*i/n, 0.6]); } for(const [x, z] of SURV_SPOTS) flat.push([x, z, 0.8]);
   const H = (x, z) => {
     const d = roadDist(x, z); if(d < 0.32) return 0;
     let y = 0.24*sstep(0.32, 0.75, d)*(1 - sstep(0.95, 2.0, d)) + 0.06*fbm(x*0.6, z*0.6)*sstep(0.4, 1.4, d);
@@ -562,7 +562,7 @@ for(let z = 16; z > -34; z -= 1.5){ for(const side of [-1, 1]){ for(let k=0;k<5;
 for(let x = -8.4; x <= 8.4; x += 1.5){ for(let r=0;r<4;r++){ decoTree(x + rnd(-0.3,0.3) + (r%2)*0.7, -26.6 - r*1.4 + rnd(-0.3,0.3), 1.3); decoTree(x + 0.7*(r%2) + rnd(-0.3,0.3), 11.2 + r*1.4 + rnd(-0.3,0.3), 1.2); } }
 // 바위, 눈더미
 [[-7, 8], [7.5, 7.8], [-6.8, -3.6], [7.4, -3.5], [7.6, -16], [-7.2, -21], [6.8, -23.5], [-3.6, 8.2]].forEach(([x,z]) => snowPile(x, z, rnd(0.9, 1.3)));
-[[6.8, 8.3], [-7.2, -12.5], [7.3, -9.8], [-2.8, 8.4], [3.4, 8.5], [6.9, -19.5], [-6.6, -24]].forEach(([x,z]) => snowPile(x, z, rnd(0.8, 1.3)));
+[[6.8, 8.3], [-7.2, -12.5], [-2.8, 8.4], [3.4, 8.5], [6.9, -19.5], [-6.6, -24]].forEach(([x,z]) => snowPile(x, z, rnd(0.8, 1.3)));
 // 손님 들어오는 길 표지판, 가로등
 prop('p_signpost_lantern', 7.9, 4.3, 0.8, -Math.PI/2); OBS.push({ x:7.9, z:4.3, r:0.25 });
 [[-1.4, -4.9], [-1.4, -11.4], [-1.4, -16.0], [1.6, 7.8]].forEach(([x,z]) => { prop('p_lamp_post', x, z, 0.85); OBS.push({ x, z, r:0.18 }); glow(x, 2.35, z, 0.9); });
@@ -576,7 +576,7 @@ fence(-7.9, 9.4, -7.9, -25.0, false); fence(8.5, 9.4, 8.5, 3.9, false); fence(8.
 fence(1.6, 9.0, 7.6, 9.0, false); fence(4.2, 2.0, 4.2, 0.2, false);
 fence(1.4, -15.6, 4.6, -15.6, false); fence(-4.6, -15.6, -1.4, -15.6, false);
 fence(7.9, -4.6, 7.9, -1.0, false);
-[[3.6, 0.7], [-2.2, 2.6], [1.4, -9.0], [-2.0, -13.6]].forEach(([x,z]) => { prop('p_lantern', x, z, 0.8); glow(x, 0.7, z, 0.6); });
+[[3.6, 0.7], [-2.2, 2.6], [-2.0, -13.6]].forEach(([x,z]) => { prop('p_lantern', x, z, 0.8); glow(x, 0.7, z, 0.6); });
 [[6.6, 6.2, 'p_firewood_pile', 1.0], [5.4, 6.6, 'p_barrel', 0.7], [6.9, -16.8, 'p_barrel', 0.7]].forEach(([x,z,k,s]) => { prop(k, x, z, s, rnd(0,6)); OBS.push({ x, z, r:0.4 }); });
 [[7.0, 5.0], [6.4, 7.6], [-7.0, -14.8], [7.2, -15.0], [7.4, -8.6], [5.6, 7.6], [-6.8, -19.6], [7.3, -18.2]].forEach(([x,z]) => makeTree(x, z, 2));
 flushDeco();
@@ -676,12 +676,40 @@ function burnOne(ch){ let idx = -1; for(let i = ch.stack.length - 1; i >= 0; i--
   const it = ch.stack.splice(idx, 1)[0]; it.flying = true; fly(it.mesh, it.mesh.position, () => V(FIRE.x, 0.45, FIRE.z), 0.35, 1.0, () => { scene.remove(it.mesh); burst(FIRE.x, 0.7, FIRE.z, 0xffb030, 3, { size:0.07, up0:2, up1:4 }); });
   W.temp = Math.min(T_MAX, W.temp + 2); W.stat.fed++; sfx.burn(); W.dirty = true; return true; }
 
-// ================= 쌓이는 곳 (기계가 만든 것) =================
-const SOURCES = {};
-function makeSource(id, type, x, z){ const S = SOURCES[id] = { id, type, pos:V(x, 0, z), zone:dropZone(x, z, type), pile:new Pile(V(x, 0.12, z), 2, 3, type === 'log' ? 0.34 : 0.3, type === 'log' ? 0.27 : 0.2, type === 'log' ? 0.42 : 0.34), active:false, t:0, max:60 }; S.zone.visible = false; return S; }
-function produce(S, from){ if(S.pile.items.length >= S.max) return; const m = itemMesh(S.type); m.position.copy(from); const it = { type:S.type, mesh:m, flying:true }; S.pile.items.push(it); const k = S.pile.items.length - 1;
-  fly(m, from, () => S.pile.slot(k), 0.45, 1.2, () => { it.flying = false; m.rotation.set(0, 0, 0); m.userData.baseS = 1; bounce(m); }); }
-function takeFrom(S, ch){ const it = S.pile.items[S.pile.items.length - 1]; if(!it || it.flying) return false; S.pile.items.pop(); it.flying = true; ch.stack.push(it); const k = ch.stack.length - 1;
+// ================= 컨베이어 =================
+const beltTex = canvasTex(64, 64, (x,w,h) => { x.fillStyle = '#545d73'; x.fillRect(0,0,w,h); x.fillStyle = '#717c95'; for(let i=0;i<4;i++) x.fillRect(4, i*16 + 2, w-8, 7); x.fillStyle = '#3d4456'; x.fillRect(0,0,4,h); x.fillRect(w-4,0,4,h); });
+const beltBaseM = M(0x3d4456), beltRailM = M(0x3a78d0);
+const belts = [];
+function makeBelt(pts, onEnd){
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  const segs = [], texs = []; let total = 0;
+  for(let i=0;i<pts.length-1;i++){ const a = pts[i], b = pts[i+1], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), ang = Math.atan2(dx, dz), Lx = L + 0.62;
+    const sg = new THREE.Group(); sg.position.set((a.x+b.x)/2, 0, (a.z+b.z)/2); sg.rotation.y = ang; g.add(sg);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.16, Lx), beltBaseM); base.position.y = 0.08; sg.add(base);
+    const t = beltTex.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, Lx/0.45); texs.push(t);
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(0.54, Lx), new THREE.MeshStandardMaterial({ map:t, roughness:0.7 })); top.rotation.x = -Math.PI/2; top.position.y = 0.166; sg.add(top);
+    for(const s of [-1, 1]){ const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, Lx), beltRailM); r.position.set(s*0.3, 0.2, 0); sg.add(r); }
+    segs.push({ a, b, L, ang, s0:total }); total += L; }
+  sh(g, true, true);
+  const B = { g, segs, total, items:[], onEnd, texs, speed:1.7 }; belts.push(B); return B;
+}
+function beltAt(B, s){ for(const sg of B.segs){ if(s <= sg.s0 + sg.L || sg === B.segs[B.segs.length-1]){ const k = clamp((s - sg.s0)/sg.L, 0, 1); return [V(sg.a.x + (sg.b.x - sg.a.x)*k, 0.3, sg.a.z + (sg.b.z - sg.a.z)*k), sg.ang]; } } }
+function beltFree(B){ const last = B.items[B.items.length-1]; return !last || last.s >= 0.42; }
+function beltAdd(B, mesh, from, dur=0.5, arc=1.0){ if(!beltFree(B)) return false; B.items.push({ mesh, s:0, from:from.clone(), t:0, dur, arc }); mesh.position.copy(from); return true; }
+function updateBelts(dt){
+  for(const B of belts){ if(!B.g.visible) continue;
+    for(const t of B.texs) t.offset.y += B.speed/0.45*dt;
+    let limit = B.total;
+    for(const it of B.items){ it.s = Math.min(it.s + B.speed*dt, limit); limit = it.s - 0.4;
+      const [p, ang] = beltAt(B, it.s); it.mesh.rotation.set(0, ang, 0);
+      if(it.t < it.dur){ it.t += dt; const k = Math.min(1, it.t/it.dur), e = k*k*(3 - 2*k); it.mesh.position.lerpVectors(it.from, p, e); it.mesh.position.y += Math.sin(Math.PI*k)*it.arc; }
+      else it.mesh.position.copy(p); }
+    const head = B.items[0]; if(head && head.s >= B.total - 0.001 && head.t >= head.dur){ if(B.onEnd(head.mesh)) B.items.shift(); }
+  }
+}
+function feedStand(S, type, m){ if(S.pile.items.length >= 80) return false; const it = { type, mesh:m, flying:true }; S.pile.items.push(it); const k = S.pile.items.length - 1;
+  fly(m, m.position, () => S.pile.slot(k), 0.3, 0.7, () => { it.flying = false; m.rotation.set(0, 0, 0); m.userData.baseS = 1; bounce(m); sfx.drop(); }); return true; }
+function takeFrom(pile, ch){ const it = pile.items[pile.items.length - 1]; if(!it || it.flying) return false; pile.items.pop(); it.flying = true; ch.stack.push(it); const k = ch.stack.length - 1;
   fly(it.mesh, it.mesh.position, () => stackSlot(ch, ch.stack.indexOf(it) < 0 ? k : ch.stack.indexOf(it)), 0.25, 0.8, () => { it.flying = false; sfx.pick(); }); return true; }
 
 // ================= 톱 기계 =================
@@ -701,7 +729,7 @@ function makeSawMachine(){ const g = new THREE.Group();
   g.userData = { arm, spin }; sh(g); g.position.copy(SAW); return g; }
 const sawObj = makeSawMachine(); sawObj.visible = false; scene.add(sawObj);
 const sawOb = block(SAW.x - 1.25, SAW.z - 0.72, SAW.x + 1.65, SAW.z + 0.72); sawOb.off = true;
-makeSource('saw', 'log', -3.3, -2.3);
+const sawBelt = makeBelt([V(-4.0, 0, -2.3), V(-1.55, 0, -2.3), V(-1.55, 0, 3.0), V(0.3, 0, 3.0)], m => feedStand(STANDS.wood, 'log', m));
 
 // ================= 그물 낚시터 (물고기 떼) =================
 const POND = V(4.4, 0, -12.8), POND_R = 2.25, NET = V(1.55, 0, -12.8);
@@ -740,7 +768,7 @@ const fishRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.68, 32, 1, 0, 0.0
 function ringArc(f){ fishRing.geometry.dispose(); fishRing.geometry = new THREE.RingGeometry(0.62, 0.78, 32, 1, Math.PI/2, Math.max(0.01, f*6.283)); }
 
 // ================= 그물 기계 =================
-const NETM = V(7.3, 0, -13.4);
+const NETM = V(4.6, 0, -10.1);
 function makeNetMachine(){ const g = new THREE.Group(); const wood = M(0x8d5a36), blue = M(0x3a78d0);
   for(const dz of [-0.55, 0.55]){ const p = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.4, 0.18), wood); p.position.set(0, 0.7, dz); g.add(p); }
   const drum = new THREE.Group(); drum.position.set(0, 1.25, 0); g.add(drum);
@@ -748,9 +776,21 @@ function makeNetMachine(){ const g = new THREE.Group(); const wood = M(0x8d5a36)
   for(let i=0;i<6;i++){ const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 1.04), M(0xf2cf96)); const a = i/6*6.283; r.position.set(Math.cos(a)*0.31, Math.sin(a)*0.31, 0); drum.add(r); }
   const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.2, 4), M(0xe8e0c8)); rope.rotation.z = 1.2; rope.position.set(-0.95, 0.75, 0); g.add(rope);
   const netM = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 5, 0, 6.283, 0, 1.4), new THREE.MeshStandardMaterial({ color:0x3a6fb8, wireframe:true })); netM.position.set(-1.9, 0.15, 0); netM.rotation.x = Math.PI; g.add(netM);
-  g.userData = { drum }; sh(g); g.position.copy(NETM); return g; }
+  g.userData = { drum }; sh(g); g.position.copy(NETM); g.rotation.y = -Math.PI/2; return g; }
 const netmObj = makeNetMachine(); netmObj.visible = false; scene.add(netmObj);
-makeSource('net', 'fish', 6.4, -15.3);
+const netmOb = { x:NETM.x, z:NETM.z, r:0.6, off:true }; OBS.push(netmOb);
+const netBelt = makeBelt([V(3.75, 0, -10.1), V(1.45, 0, -10.1), V(1.45, 0, -8.05)], m => feedStand(STANDS.grill, 'fish', m));
+
+// ================= 계산원 =================
+const cashiers = [];
+function addCashiers(silent){ for(const S of [STANDS.wood, STANDS.grill]){ const c = makeChar('c_hood', parkaTex('cashier', 125, 0.5, 0.5)); const x = S.cash.base.x - 1.05, z = S.cash.base.z + 0.15;
+  c.g.position.set(x, 0, z); c.g.rotation.y = Math.PI/2; scene.add(c.g); OBS.push({ x, z, r:0.3 }); const tag = labelSprite('계산원', '#3d9a4f', 0.95); tag.position.y = 1.65; c.g.add(tag);
+  if(!silent){ popIn(c.g); dust(x, z, 0.8); } cashiers.push({ ch:c, S, t:0, busy:0 }); } }
+function updateCashiers(dt){ for(const o of cashiers){ const S = o.S, ch = o.ch; o.t -= dt; o.busy -= dt;
+  if(S.active && S.cash.items.length && o.t <= 0){ o.t = 0.05; o.busy = 0.5; const it = S.cash.items.pop(); const to = ch.g.position.clone().setY(1.0);
+    fly(it.mesh, it.mesh.position.clone(), () => to, 0.22, 0.5, () => scene.remove(it.mesh)); W.money += it.v; W.stat.cash += it.v; bumpMoney(); sfx.coin(); W.dirty = true;
+    if(gate('cfl' + S.id, 220)) floatText(to.clone().setY(1.9), '+' + it.v); }
+  turnTo(ch, Math.PI/2, dt, 5); play(ch, o.busy > 0 ? 'Holding_B' : 'Idle_A', 1); ch.mixer.update(dt); } }
 
 // ================= 오두막 =================
 const CABINS = [];
@@ -766,7 +806,7 @@ const FURN = V(0, 0, -21.2);
 const frozen = [];
 const iceMat = new THREE.MeshStandardMaterial({ color:0xbfe6ff, transparent:true, opacity:0.45, roughness:0.1, metalness:0.1, depthWrite:false });
 const frostMat = new THREE.MeshStandardMaterial({ color:0xd7efff, roughness:0.4, emissive:0x3a6fa0, emissiveIntensity:0.15 });
-const SURV_SPOTS = [[6.2, -4.4, 'A'], [-5.8, 7.9, 'A'], [5.4, -18.3, 'B'], [-6.2, -19.2, 'B'], [3.4, -9.8, 'B']];
+const SURV_SPOTS = [[6.2, -4.4, 'A'], [-5.8, 7.9, 'A'], [5.4, -18.3, 'B'], [-6.2, -19.2, 'B'], [6.8, -15.4, 'B']];
 const SURV_SHOW = { A:6, B:14 };
 const survivors = [];
 
@@ -777,11 +817,12 @@ const PADS = [
   { id:'woodUp',  name:'장작 가게 키우기', price:220,  x:4.4,  z:5.3,   icon:'up',     show:7 },
   { id:'fishing', name:'그물 낚시터',     price:280,  x:1.9,  z:-11.0, icon:'net',    show:8 },
   { id:'grill',   name:'생선구이 가게',   price:300,  x:2.6,  z:-4.9,  icon:'grill',  show:10, ghost:'grill' },
-  { id:'saw',     name:'톱 기계',         price:400,  x:-3.6, z:-2.3,  icon:'saw',    show:11, ghost:'saw' },
-  { id:'keeper',  name:'불지기 콩이',     price:350,  x:3.9,  z:-3.5,  icon:'keeper', show:12 },
-  { id:'cabin2',  name:'빵집 오두막',     price:400,  x:-5.0, z:-13.8, icon:'house',  show:13, ghost:'cabin2' },
-  { id:'netm',    name:'그물 기계',       price:500,  x:6.6,  z:-14.8, icon:'net',    show:15, ghost:'netm' },
-  { id:'furnace', name:'대형 화로',       price:1100, x:0,    z:-17.3, icon:'fire',   show:16, ghost:'furnace' },
+  { id:'saw',     name:'톱 기계 + 컨베이어', price:400, x:-3.6, z:-2.3,  icon:'saw',    show:11, ghost:'saw' },
+  { id:'keeper',  name:'불지기 콩이',     price:450,  x:3.9,  z:-3.5,  icon:'keeper', show:12 },
+  { id:'cabin2',  name:'빵집 오두막',     price:600,  x:-5.0, z:-13.8, icon:'house',  show:13, ghost:'cabin2' },
+  { id:'cashier', name:'계산원 고용',     price:900,  x:4.4,  z:5.4,   icon:'cash',   show:15 },
+  { id:'netm',    name:'그물 기계 + 컨베이어', price:1100, x:5.9, z:-8.9, icon:'net',  show:16, ghost:'netm' },
+  { id:'furnace', name:'대형 화로',       price:3200, x:0,    z:-17.3, icon:'fire',   show:17, ghost:'furnace' },
 ];
 const padGeo = new THREE.PlaneGeometry(2.2, 2.2);
 const icoTmp = document.createElement('canvas'); icoTmp.width = icoTmp.height = 128;
@@ -833,7 +874,7 @@ function initChars(){
     const tag = labelSprite('구해 주세요!', '#3b86e0', 1.5); tag.position.set(x, 1.95, z); tag.visible = false; scene.add(tag);
     c.g.visible = false; ice.visible = false; survivors.push({ i, c, ice, ob, ph, state:'frozen', prog:0, bub, tag, x, z }); });
   // 짓기 전 파란 그림자
-  for(const p of PADS){ if(p.ghost === 'saw') p.ghostObj = ghostOf(makeSawMachine()); if(p.ghost === 'netm') p.ghostObj = ghostOf(makeNetMachine()); if(p.ghost === 'cabin1') p.ghostObj = ghostOf(CABINS[0].o); if(p.ghost === 'cabin2') p.ghostObj = ghostOf(CABINS[1].o); if(p.ghost === 'grill'){ const m = standModel('fish', 1); m.position.copy(STANDS.grill.pos); p.ghostObj = ghostOf(m); } if(p.ghost === 'furnace'){ p.ghostObj = ghostOf(makeFurnace()); } if(p.ghostObj) p.ghostObj.visible = false; }
+  for(const p of PADS){ if(p.ghost === 'saw' || p.ghost === 'netm'){ const gg = new THREE.Group(); gg.add(ghostOf(p.ghost === 'saw' ? makeSawMachine() : makeNetMachine()), ghostOf(p.ghost === 'saw' ? sawBelt.g : netBelt.g)); scene.add(gg); p.ghostObj = gg; } if(p.ghost === 'cabin1') p.ghostObj = ghostOf(CABINS[0].o); if(p.ghost === 'cabin2') p.ghostObj = ghostOf(CABINS[1].o); if(p.ghost === 'grill'){ const m = standModel('fish', 1); m.position.copy(STANDS.grill.pos); p.ghostObj = ghostOf(m); } if(p.ghost === 'furnace'){ p.ghostObj = ghostOf(makeFurnace()); } if(p.ghostObj) p.ghostObj.visible = false; }
 }
 function stackSlot(ch, i){ const col = i % 2, row = Math.floor(i/2); return ch.g.localToWorld(V(0, 0.55 + row*0.17, col ? -0.64 : -0.36)); }
 
@@ -1018,13 +1059,13 @@ function updateWorkers(dt){
         o.t -= dt; if(o.t <= 0){ o.t = 0.12; if(!dropOne(ch.stack, S, 'log')){ o.state = 'rest'; o.t = rnd(0.3, 1.2); } }
       } else if(o.state === 'rest'){ o.t -= dt; anim = 'Idle_A'; if(o.t <= 0) o.state = 'find'; }
     } else if(o.kind === 'fire'){
-      const src = SOURCES.saw, rest = V(FIRE.x + 0.95, 0, FIRE.z + 0.85);
+      const src = STANDS.wood, spot = V(src.drop.x, 0, src.drop.z + 0.75), rest = V(FIRE.x + 0.95, 0, FIRE.z + 0.85);
       if(o.state === 'find'){
-        if(W.temp < -15 && !W.unlocked.has('furnace') && src.active && (src.pile.items.length || ch.stack.length)){ o.state = o.sat ? 'standup' : 'go'; o.t = 0.7; }
+        if(W.temp < -15 && !W.unlocked.has('furnace') && (src.pile.items.length || ch.stack.length)){ o.state = o.sat ? 'standup' : 'go'; o.t = 0.7; }
         else { moved = true; if(moveTo(ch, rest.x, rest.z, 2.2, dt)){ turnTo(ch, Math.atan2(FIRE.x - p.x, FIRE.z - p.z), dt, 5); o.st = (o.st || 0) + dt; anim = o.st > 1.0 ? 'Sit_Floor_Idle' : 'Sit_Floor_Down'; o.sat = true; } else { o.st = 0; o.sat = false; } }
       } else if(o.state === 'standup'){ o.t -= dt; anim = 'Sit_Floor_StandUp'; if(o.t <= 0){ o.sat = false; o.st = 0; o.state = ch.stack.length ? 'deliver' : 'go'; } }
-      else if(o.state === 'go'){ moved = true; if(moveTo(ch, src.pos.x + 0.55, src.pos.z + 0.35, 2.8, dt)){ o.state = 'pick'; o.t = 0; } }
-      else if(o.state === 'pick'){ anim = 'PickUp'; o.t -= dt; if(o.t <= 0){ o.t = 0.15; if(ch.stack.length >= o.cap || !takeFrom(src, ch)){ if(ch.stack.length) o.state = 'deliver'; else anim = 'Idle_A'; } } }
+      else if(o.state === 'go'){ moved = true; if(moveTo(ch, spot.x, spot.z, 2.8, dt)){ o.state = 'pick'; o.t = 0; } }
+      else if(o.state === 'pick'){ anim = 'PickUp'; o.t -= dt; if(o.t <= 0){ o.t = 0.15; if(ch.stack.length >= o.cap || !takeFrom(src.pile, ch)){ if(ch.stack.length) o.state = 'deliver'; else anim = 'Idle_A'; } } }
       else if(o.state === 'deliver'){ moved = true; if(moveTo(ch, FIRE_DROP.x, FIRE_DROP.z, 2.8, dt)){ o.state = 'burn'; o.t = 0.2; } }
       else if(o.state === 'burn'){ turnTo(ch, Math.atan2(FIRE.x - p.x, FIRE.z - p.z), dt, 6); anim = 'Throw'; o.t -= dt; if(o.t <= 0){ o.t = 0.3; if(W.temp >= T_MAX - 1 || !burnOne(ch)){ o.state = 'find'; } else if(gate('kflT', 500)) floatText(V(FIRE.x, 1.6, FIRE.z), '+2°', 'orange'); } }
     }
@@ -1103,6 +1144,7 @@ const MISSIONS = [
   { name:'불지기 콩이 부르기', icon:'keeper', pad:'keeper' },
   { name:'빵집 오두막 짓기', icon:'house', pad:'cabin2' },
   { name:'3명 더 구하기', icon:'rescue', prog:() => [W.stat.housed, 5] },
+  { name:'계산원 고용하기', icon:'cash', pad:'cashier' },
   { name:'그물 기계 들이기', icon:'net', pad:'netm' },
   { name:'대형 화로 짓기', icon:'fire', pad:'furnace' },
 ];
@@ -1118,12 +1160,13 @@ const STORY = {
   8:['다들 배가 고프다는군. 얼어붙은 호수 밑에 물고기가 가득하다네. 그물 낚시터를 열어 보세.'],
   9:['초록 그물 칸에 서 있으면 물고기가 줄줄이 올라온다네!'],
   10:['잡은 생선을 구워 팔 가게를 세우세.'],
-  11:['나무를 일일이 베기 힘들지? 톱 기계를 들이면 큰 통나무를 장작으로 척척 잘라 준다네.'],
-  12:['불 지키는 일꾼 콩이를 부르면 온도가 내려갈 때 톱 기계 장작을 알아서 넣어 준다네.'],
+  11:['나무를 베고 나르느라 바쁘지? 톱 기계를 들이면 큰 통나무를 잘라서 컨베이어로 장작 가게까지 바로 보내 준다네.', '자네가 안 날라도 가게에 장작이 저절로 쌓이지!'],
+  12:['불지기 콩이를 부르면 온도가 내려갈 때 장작 가게에서 장작을 가져다 불에 넣어 준다네.'],
   13:['구할 사람이 아직 남았어. 오두막을 하나 더 짓세.'],
   14:['광장 쪽 얼음 벌판에 세 명이 더 있다네. 구해서 새 오두막에 데려가게.'],
-  15:['그물 기계를 들이면 물고기를 저절로 건져 올려 쌓아 준다네.'],
-  16:['이제 대형 화로를 지을 때가 왔네! 광장으로 가세.'],
+  15:['돈 주우러 왔다 갔다 하기 힘들지? 계산원을 두면 손님이 낸 돈이 바로 자네 주머니로 들어온다네.'],
+  16:['그물 기계를 들이면 물고기를 건져서 컨베이어로 생선구이 가게까지 보내 준다네.'],
+  17:['이제 대형 화로를 지을 때가 왔네! 광장으로 가세.'],
   end:['불이 붙었다! 얼어붙은 사람들이 깨어나고 있어!', '자네 덕분에 마을이 다시 살아났네. 정말 고맙네!'],
 };
 function missionProg(i){ const m = MISSIONS[i]; if(!m) return [1,1]; if(m.pad){ const p = PADS.find(q => q.id === m.pad); return [p.price - p.left, p.price]; } const [a,b] = m.prog(); return [Math.min(a,b), b]; }
@@ -1146,7 +1189,7 @@ function onMission(i){
   if(STORY[i]) say(STORY[i]);
 }
 function missionTarget(){
-  if(W.m >= 2 && W.temp < -42 && !W.unlocked.has('furnace')){ if(player.stack.some(i => i.type === 'log')) return FIRE_DROP.clone(); const s = SOURCES.saw; if(s.active && s.pile.items.length) return s.pos.clone(); const t = nearestTree(); return t ? V(t.x, 0, t.z) : null; }
+  if(W.m >= 2 && W.temp < -42 && !W.unlocked.has('furnace')){ if(player.stack.some(i => i.type === 'log')) return FIRE_DROP.clone(); const t = nearestTree(); return t ? V(t.x, 0, t.z) : null; }
   const m = MISSIONS[W.m]; if(!m) return null;
   if(m.pad){ const p = PADS.find(q => q.id === m.pad); return V(p.x, 0, p.z); }
   const hasLog = player.stack.some(i => i.type === 'log'), tree = () => { const t = nearestTree(); return t ? V(t.x, 0, t.z) : null; };
@@ -1188,8 +1231,9 @@ function unlock(id, silent=false){
   if(id === 'grill'){ setStandActive(STANDS.grill, true); if(!silent){ popIn(STANDS.grill.g); dust(2.6, -7, 1.4); } }
   if(id === 'fishing'){ iceLid.visible = false; water.visible = ripple.visible = swim.visible = true; netZone.visible = true; hut.visible = true; hutOb.off = false;
     if(!silent){ popIn(hut); for(let i=0;i<20;i++) burst(POND.x + rnd(-2, 2), 0.2, POND.z + rnd(-2, 2), 0xdff3ff, 1, { size:0.14, up0:2, up1:5 }); sfx.crack(); focusCam(V(POND.x, 0, POND.z), 1.6); } }
-  if(id === 'saw'){ sawObj.visible = true; sawOb.off = false; SOURCES.saw.active = true; SOURCES.saw.zone.visible = true; if(!silent){ popIn(sawObj); dust(SAW.x, SAW.z, 1.6); focusCam(V(SAW.x + 1, 0, SAW.z), 1.6); } }
-  if(id === 'netm'){ netmObj.visible = true; SOURCES.net.active = true; SOURCES.net.zone.visible = true; if(!silent){ popIn(netmObj); dust(NETM.x, NETM.z, 1.2); focusCam(V(NETM.x - 1, 0, NETM.z), 1.6); } }
+  if(id === 'saw'){ sawObj.visible = true; sawOb.off = false; sawBelt.g.visible = true; if(!silent){ popIn(sawObj); dust(SAW.x, SAW.z, 1.6); dust(-1.55, 0.3, 1.2); focusCam(V(-1.8, 0, 0.2), 2.2); } }
+  if(id === 'netm'){ netmObj.visible = true; netmOb.off = false; netBelt.g.visible = true; if(!silent){ popIn(netmObj); dust(NETM.x, NETM.z, 1.2); dust(1.8, -9.5, 1.0); focusCam(V(2.8, 0, -9.6), 2.2); } }
+  if(id === 'cashier'){ addCashiers(silent); if(!silent) focusCam(V(2.2, 0, 4.4), 1.4); }
   if(id === 'furnace'){ buildFurnace(); if(!silent) endSequence(); else { furnLight.intensity = 30; furnace.userData.lit = true; frozen.forEach(f => thaw(f, true)); } }
   save(); if(!silent) saveCP();
 }
@@ -1274,9 +1318,6 @@ function updatePlayer(dt){
   if(W.m >= 1 && Math.hypot(p.x - FIRE_DROP.x, p.z - FIRE_DROP.z) < 0.85 && burnT <= 0){
     if(W.temp < T_MAX - 0.5){ if(burnOne(player)){ burnT = 0.1; if(gate('flT', 300)) floatText(V(FIRE.x, 1.6, FIRE.z), '+2°', 'orange'); } }
     else if(player.stack.some(i => i.type === 'log') && gate('fullfire', 2500)) floatText(V(FIRE.x, 1.8, FIRE.z), '충분히 따뜻해요', 'orange'); }
-  // 기계가 쌓아 둔 곳에서 줍기
-  pickT -= dt;
-  for(const S of Object.values(SOURCES)){ if(!S.active) continue; if(Math.hypot(p.x - S.pos.x, p.z - S.pos.z) < 0.85 && pickT <= 0){ if(takeFrom(S, player)) pickT = 0.05; } }
   // 그물 낚시
   netT -= dt;
   if(W.unlocked.has('fishing') && Math.hypot(p.x - NET.x, p.z - NET.z) < 0.85){ if(!moving){ anim = 'Holding_B'; asp = 1; turnTo(player, Math.atan2(POND.x - p.x, POND.z - p.z), dt); }
@@ -1445,9 +1486,13 @@ function updateTemp(dt){
 function fail(){ if(W.failed) return; W.failed = true; W.paused = true; sfx.fail(); vib([60, 60, 120]); setTimeout(() => $('failS').classList.remove('hide'), 900); }
 $('bRetry').onclick = () => { let cp = null; try{ cp = JSON.parse(localStorage.getItem(CP_KEY) || 'null'); }catch(e){} if(cp){ cp.temp = T_START; localStorage.setItem(SAVE_KEY, JSON.stringify(cp)); } else localStorage.removeItem(SAVE_KEY); try{ sessionStorage.setItem('snow-auto', '1'); }catch(e){} location.reload(); };
 // ================= 기계 =================
+let sawT = 0, netmT = 0;
 function updateMachines(dt, now){
-  const sv = SOURCES.saw; if(sv.active){ const u = sawObj.userData; u.spin.rotation.y += dt*25; u.arm.rotation.x = -0.2 + Math.sin(now*0.008)*0.2; sv.t -= dt; if(sv.t <= 0){ sv.t = 0.75; if(sv.pile.items.length < sv.max){ produce(sv, V(SAW.x + 1.25, 0.85, SAW.z)); burst(SAW.x + 1.2, 0.9, SAW.z, 0xe8c28a, 4, { size:0.05 }); sfx.saw(); } } }
-  const nt = SOURCES.net; if(nt.active){ netmObj.userData.drum.rotation.z += dt*3; nt.t -= dt; if(nt.t <= 0){ nt.t = 0.6; if(nt.pile.items.length < nt.max && pondFish >= 1){ pondFish -= 1; const a = rnd(0, 6.283), r = rnd(0.3, POND_R*0.8); const from = V(POND.x + Math.cos(a)*r, 0.1, POND.z + Math.sin(a)*r); produce(nt, from); burst(from.x, 0.15, from.z, 0xcfeeff, 3, { size:0.06, up0:2, up1:4 }); } } }
+  if(W.unlocked.has('saw')){ const u = sawObj.userData; u.spin.rotation.y += dt*25; u.arm.rotation.x = -0.2 + Math.sin(now*0.008)*0.2; sawT -= dt;
+    if(sawT <= 0 && beltFree(sawBelt) && STANDS.wood.pile.items.length < 80){ sawT = 0.7; const m = itemMesh('log'); beltAdd(sawBelt, m, V(SAW.x + 1.4, 1.0, SAW.z), 0.45, 0.6); burst(SAW.x + 1.3, 0.9, SAW.z, 0xe8c28a, 4, { size:0.05 }); sfx.saw(); } }
+  if(W.unlocked.has('netm')){ netmObj.userData.drum.rotation.z += dt*3; netmT -= dt;
+    if(netmT <= 0 && pondFish >= 1 && beltFree(netBelt) && STANDS.grill.pile.items.length < 80){ netmT = 0.6; pondFish -= 1; const a = rnd(0, 6.283), r = rnd(0.3, POND_R*0.8); const from = V(POND.x + Math.cos(a)*r, 0.1, POND.z + Math.sin(a)*r);
+      const m = itemMesh('fish'); beltAdd(netBelt, m, from, 0.7, 1.6); burst(from.x, 0.15, from.z, 0xcfeeff, 3, { size:0.06, up0:2, up1:4 }); } }
 }
 function loop(now){
   requestAnimationFrame(loop);
@@ -1462,7 +1507,7 @@ function tick(dt, now){
   if(!W.paused || W.ending){
     W.playMs += dt*1000;
     spawnT -= dt; if(spawnT <= 0 && W.m >= 2){ spawnT = spawnInterval()*rnd(0.7, 1.3); if(customers.length < 18) spawnCustomer(); }
-    updatePlayer(dt); updateSurvivors(dt); updateCustomers(dt); updateWorkers(dt); updateTrees(dt); updateMachines(dt, now); updateTemp(dt);
+    updatePlayer(dt); updateSurvivors(dt); updateCustomers(dt); updateWorkers(dt); updateTrees(dt); updateMachines(dt, now); updateBelts(dt); updateCashiers(dt); updateTemp(dt);
     saveT += dt; if(saveT > 5){ saveT = 0; if(W.dirty) save(true); }
   } else { player.mixer.update(dt); play(player, 'Idle_A'); }
   updateEnding(dt);
@@ -1489,7 +1534,6 @@ loadAssets(f => { $('loadF').style.width = (f*100) + '%'; }).then(() => {
   prop('p_christmas_tree', -5.6, -21.5, 0.9); OBS.push({ x:-5.6, z:-21.5, r:0.7 });
   prop('q_log_cabin', 6.4, -23.2, 0.85, -0.6); OBS.push({ x:6.4, z:-23.2, r:1.3 });
   prop('p_gift_stack', -4.6, -20.4, 0.7);
-  prop('p_firewood_pile', -1.6, 3.8, 1.0, 0.4); OBS.push({ x:-1.6, z:3.8, r:0.45 });
   chiefPortrait();
   const d = readSave();
   if(d){ applySave(d); $('bCont').classList.remove('hide'); $('bNew').textContent = '새로 시작'; }
@@ -1502,7 +1546,7 @@ loadAssets(f => { $('loadF').style.width = (f*100) + '%'; }).then(() => {
   try{ if(sessionStorage.getItem('snow-auto')){ sessionStorage.removeItem('snow-auto'); if(readSave()) startGame(false); } }catch(e){}
 }).catch(e => { $('loadF').style.background = '#f66'; console.error(e); });
 
-window.__ty = { SOURCES, survivors, FIRE, FIRE_DROP, NET, POND, CABINS_: () => CABINS, fail, get pondFish(){ return pondFish; }, sim, tick, STANDS_: () => STANDS, CABINS, renderer, scene, W, PADS, STANDS, trees, get player(){ return player; }, workers, customers, unlock, startGame, MISSIONS, nextLine, camera, HOLES, encodeSave, decodeSave, save, readSave };
+window.__ty = { belts, cashiers, survivors, FIRE, FIRE_DROP, NET, POND, CABINS_: () => CABINS, fail, get pondFish(){ return pondFish; }, sim, tick, STANDS_: () => STANDS, CABINS, renderer, scene, W, PADS, STANDS, trees, get player(){ return player; }, workers, customers, unlock, startGame, MISSIONS, nextLine, camera, HOLES, encodeSave, decodeSave, save, readSave };
 </script>
 </body>
 </html>
